@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>勇士探险之眼球秘境 (最终版)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Arial Rounded MT Bold", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #ffffff; /* 保持白色背景 */
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px; /* 恢复第一版页面内边距 */
+            overflow-x: hidden;
+        }
+        .game-container {
+            width: 90%; /* 恢复第一版宽度 */
+            max-width: 1100px; /* 保持第一版最大宽度 */
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 25px; /* 恢复第一版内边距 */
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        .game-title {
+            text-align: center;
+            color: #0284c7;
+            font-size: 2em; /* 恢复第一版字体大小 */
+            margin-bottom: 20px; /* 恢复第一版间距 */
+            text-shadow: 0 0 5px rgba(2, 132, 199, 0.3);
+        }
+        /* 眼球示意图区域 - 核心：正方形白色背景，不拉伸图片 */
+        .eye-model-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center; /* 垂直居中 */
+            margin: 20px 0; /* 恢复第一版上下间距 */
+            position: relative;
+            /* 正方形容器：宽高比1:1，使用min()确保在小屏幕不溢出 */
+            width: min(80%, 600px); /* 正方形宽度（与第一版容器大小匹配） */
+            height: min(80%, 600px); /* 正方形高度=宽度，确保正方形背景 */
+            margin-left: auto;
+            margin-right: auto;
+            padding: 60px; /* 正方形内边距（扩大白色背景） */
+            background-color: #ffffff; /* 正方形白色背景 */
+            border-radius: 10px;
+            border: 1px solid #f0f0f0;
+        }
+        #eyeImage {
+            width: auto; /* 取消宽度100%，不拉伸图片 */
+            height: auto; /* 保持图片原有比例 */
+            max-width: 100%; /* 不超过容器内边距后的宽度 */
+            max-height: 100%; /* 不超过容器内边距后的高度 */
+            border-radius: 10px;
+            border: 3px solid #0284c7;
+            /* 图片周围正方形白色内边距 */
+            padding: 40px;
+            background-color: #ffffff;
+            object-fit: contain; /* 确保图片完整显示，不拉伸 */
+        }
+        /* 目标区域 - 恢复第一版大小，精准适配图片位置，新增文字显示样式 */
+        .target-area {
+            position: absolute;
+            border: 2px solid rgba(0, 0, 0, 0.7);
+            background-color: rgba(2, 132, 199, 0.1);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 8%; /* 恢复第一版大小 */
+            height: 8%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-align: center;
+            padding: 2px;
+        }
+        .target-area:hover {
+            background-color: rgba(2, 132, 199, 0.3);
+            border-color: #0284c7;
+        }
+        .target-area.installed {
+            background-color: rgba(22, 163, 74, 0.2);
+            border-color: #16a34a;
+            pointer-events: none; /* 安装成功后禁止再次拖拽到该区域 */
+            color: #16a34a; /* 安装成功后文字颜色变绿色 */
+        }
+
+        /* --- 目标区域位置：精准匹配原图片结构（基于正方形容器校准）--- */
+        #target-cornea      { top: 48%; left: 65%; }
+        #target-sclera      { top: 61%; left: 12%; }
+        #target-iris        { top: 28%; left: 75%; }
+        #target-pupil       { top: 44%; left: 80%; }
+        #target-lens        { top: 75%; left: 45%; }
+        #target-ciliary-body{ top: 16%; left: 68%; }
+        #target-choroid     { top: 30%; left: 18%; }
+        #target-retina      { top: 41%; left: 12%; }
+        #target-optic-nerve { top: 51%; left: 11%; }
+        #target-aqueous-humor{ top: 75%; left: 59%; }
+        #target-vitreous-humor{ top: 75%; left: 28%; }
+
+        /* 零件库区域 - 恢复文字样式 */
+        .parts-library {
+            width: 100%;
+            background: rgba(241, 245, 249, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+        }
+        .part {
+            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            font-size: 1em; /* 恢复第一版字体大小 */
+        }
+        .part:active { cursor: grabbing; }
+        .part:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+        }
+        /* 状态栏 - 恢复第一版样式 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 1.2em;
+        }
+        .hp-display, .crystal-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .hp-icon { color: #ef4444; }
+        .crystal-icon { color: #f59e0b; }
+        /* 消息提示框 - 恢复第一版样式 */
+        .message-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 20px 30px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .success { border-left: 5px solid #16a34a; }
+        .fail { border-left: 5px solid #ef4444; }
+        .complete { border-left: 5px solid #f59e0b; }
+        /* 勇士状态区域 - 恢复第一版样式 */
+        .warrior-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .warrior-image {
+            width: 100px; /* 恢复第一版大小 */
+            height: 100px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .warrior-message {
+            font-size: 1.1em;
+            color: #334155;
+        }
+        /* 重新开始按钮 - 恢复第一版样式 */
+        .restart-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s ease;
+            display: none;
+        }
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">勇士探险之眼球秘境</h1>
+        
+        <!-- 状态栏 -->
+        <div class="status-bar">
+            <div class="hp-display">
+                <span class="hp-icon">❤️❤️❤️</span>
+                <span>生命值: <span id="hp">3</span></span>
+            </div>
+            <div class="crystal-display">
+                <span class="crystal-icon">💎</span>
+                <span>魔法水晶: <span id="crystals">0</span></span>
+            </div>
+        </div>
+
+        <!-- 消息提示框 -->
+        <div class="message-box" id="messageBox"></div>
+
+        <!-- 眼球模型区域（正方形白色背景） -->
+        <div class="eye-model-container">
+            <img id="eyeImage" src="https://www.imgur.la/images/2025/11/23/1.png" alt="纯净眼球结构示意图" 
+                 style="object-fit: contain;"> <!-- 强制保持图片比例，不拉伸 -->
+            
+            <!-- 目标区域 - 初始为空，安装成功后显示零件名称 -->
+            <div class="target-area" id="target-cornea" data-target="cornea"></div>
+            <div class="target-area" id="target-sclera" data-target="sclera"></div>
+            <div class="target-area" id="target-iris" data-target="iris"></div>
+            <div class="target-area" id="target-pupil" data-target="pupil"></div>
+            <div class="target-area" id="target-lens" data-target="lens"></div>
+            <div class="target-area" id="target-ciliary-body" data-target="ciliary-body"></div>
+            <div class="target-area" id="target-choroid" data-target="choroid"></div>
+            <div class="target-area" id="target-retina" data-target="retina"></div>
+            <div class="target-area" id="target-optic-nerve" data-target="optic-nerve"></div>
+            <div class="target-area" id="target-aqueous-humor" data-target="aqueous-humor"></div>
+            <div class="target-area" id="target-vitreous-humor" data-target="vitreous-humor"></div>
+        </div>
+
+        <!-- 零件库 - 文字形式 -->
+        <div class="parts-library">
+            <div class="part" draggable="true" data-part="cornea">角膜</div>
+            <div class="part" draggable="true" data-part="sclera">巩膜</div>
+            <div class="part" draggable="true" data-part="iris">虹膜</div>
+            <div class="part" draggable="true" data-part="pupil">瞳孔</div>
+            <div class="part" draggable="true" data-part="lens">晶状体</div>
+            <div class="part" draggable="true" data-part="ciliary-body">睫状体</div>
+            <div class="part" draggable="true" data-part="choroid">脉络膜</div>
+            <div class="part" draggable="true" data-part="retina">视网膜</div>
+            <div class="part" draggable="true" data-part="optic-nerve">视神经</div>
+            <div class="part" draggable="true" data-part="aqueous-humor">房水</div>
+            <div class="part" draggable="true" data-part="vitreous-humor">玻璃体</div>
+        </div>
+        
+        <!-- 勇士状态显示区域 -->
+        <div class="warrior-status">
+            <div class="warrior-image" id="warriorImage"></div>
+            <div class="warrior-message" id="warriorMessage">勇敢的勇士，准备好挑战了吗？</div>
+        </div>
+
+        <!-- 重新开始按钮 -->
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="restart-btn" id="restartBtn">重新探险</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏核心数据（保持不变）
+        const STRUCTURE_FUNCTIONS = {
+            "cornea": "能透过光线",
+            "sclera": "保护眼球",
+            "iris": "有色素，决定眼颜色",
+            "pupil": "允许光线通过",
+            "lens": "折射光线",
+            "ciliary-body": "调节晶状体曲度",
+            "choroid": "提供营养，形成暗室",
+            "retina": "视觉感受器",
+            "optic-nerve": "传导视觉神经冲动",
+            "aqueous-humor": "折射光线，营养眼球",
+            "vitreous-humor": "折射光线，支撑眼球"
+        };
+        let hp = 3;
+        let crystals = 0;
+        const totalParts = Object.keys(STRUCTURE_FUNCTIONS).length;
+        let correctInstalled = 0;
+
+        // DOM元素获取
+        const hpElement = document.getElementById('hp');
+        const crystalsElement = document.getElementById('crystals');
+        const messageBox = document.getElementById('messageBox');
+        const restartBtn = document.getElementById('restartBtn');
+        const warriorImage = document.getElementById('warriorImage');
+        const warriorMessage = document.getElementById('warriorMessage');
+
+        // 勇士状态图片（保持不变）
+        const warriorStates = {
+            idle: "https://via.placeholder.com/100x100.png?text=勇士",
+            happy: "https://via.placeholder.com/100x100.png?text=胜利!",
+            hurt: "https://via.placeholder.com/100x100.png?text=受伤",
+            gameOver: "https://via.placeholder.com/100x100.png?text=失败",
+            victory: "https://via.placeholder.com/100x100.png?text=通关!"
+        };
+        warriorImage.style.backgroundImage = `url('${warriorStates.idle}')`;
+
+        // 初始化拖拽功能（保持不变）
+        document.querySelectorAll('.part').forEach(part => {
+            part.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', part.getAttribute('data-part'));
+                part.style.opacity = '0.6';
+            });
+            part.addEventListener('dragend', () => {
+                part.style.opacity = '1';
+            });
+        });
+
+        // 目标区域事件绑定（保持不变）
+        document.querySelectorAll('.target-area').forEach(target => {
+            target.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if(!target.classList.contains('installed')) {
+                    target.style.backgroundColor = 'rgba(2, 132, 199, 0.3)';
+                }
+            });
+
+            target.addEventListener('dragleave', () => {
+                if(!target.classList.contains('installed')) {
+                    target.style.backgroundColor = 'rgba(2, 132, 199, 0.1)';
+                }
+            });
+
+            target.addEventListener('drop', (e) => {
+                e.preventDefault();
+                target.style.backgroundColor = target.classList.contains('installed') ? 'rgba(22, 163, 74, 0.2)' : 'rgba(2, 132, 199, 0.1)';
+
+                const draggedPart = e.dataTransfer.getData('text/plain');
+                const targetId = target.getAttribute('data-target');
+
+                if (draggedPart === targetId) {
+                    handleSuccess(draggedPart, target);
+                } else {
+                    handleFailure();
+                }
+            });
+
+            target.addEventListener('click', () => {
+                if (target.classList.contains('installed')) {
+                    const partId = target.getAttribute('data-target');
+                    const partName = getPartName(partId);
+                    showMessage(`${partName}: ${STRUCTURE_FUNCTIONS[partId]}`, 'success');
+                }
+            });
+        });
+
+        // 成功处理函数（核心修改：底部零件消失，目标区域显示零件名称）
+        function handleSuccess(partId, target) {
+            // 防止重复安装同一目标
+            if (target.classList.contains('installed')) return;
+            
+            crystals += 10;
+            correctInstalled++;
+            crystalsElement.textContent = crystals;
+            target.classList.add('installed');
+
+            // 1. 底部零件栏中的对应零件消失
+            const usedPart = document.querySelector(`.part[data-part="${partId}"]`);
+            if (usedPart) usedPart.remove();
+
+            // 2. 目标区域显示对应零件名称（不消失）
+            const partName = getPartName(partId);
+            target.textContent = partName; // 将零件名称写入目标区域
+
+            showMessage(`🎉 正确！${partName}安装成功！\n获得10颗魔法水晶！`, 'success');
+            
+            updateWarriorState('happy', `太棒了！${partName}安装正确！`);
+
+            if (correctInstalled === totalParts) {
+                setTimeout(() => {
+                    showMessage(`🏆 探险成功！所有结构安装完毕！\n总水晶：${crystals}颗\n你成功修复了生命之眼！`, 'complete');
+                    updateWarriorState('victory', '恭喜！你成为了眼科大师！');
+                    restartBtn.style.display = 'block';
+                    // 通关后禁止所有拖拽操作
+                    document.querySelectorAll('.part, .target-area').forEach(el => el.style.pointerEvents = 'none');
+                }, 1500);
+            }
+        }
+
+        // 失败处理函数（保持不变）
+        function handleFailure() {
+            hp--;
+            hpElement.textContent = hp;
+            document.querySelector('.hp-icon').textContent = '❤️'.repeat(hp);
+
+            document.body.style.backgroundColor = '#fee2e2';
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#ffffff';
+            }, 300);
+
+            showMessage(`⚠️ 错误！安装失败！\n勇士失去1点生命值！`, 'fail');
+            
+            updateWarriorState('hurt', '哎呀，安装错了！小心一点！');
+
+            if (hp <= 0) {
+                setTimeout(() => {
+                    showMessage(`💀 探险失败！勇士体力耗尽...\n请重新挑战！`, 'fail');
+                    updateWarriorState('gameOver', '探险失败...请重新开始。');
+                    restartBtn.style.display = 'block';
+                    document.querySelectorAll('.part, .target-area').forEach(el => el.style.pointerEvents = 'none');
+                }, 1000);
+            }
+        }
+
+        // 消息显示函数（保持不变）
+        function showMessage(text, type) {
+            messageBox.innerHTML = text.replace(/\n/g, '<br>');
+            messageBox.className = `message-box ${type}`;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 2500);
+        }
+        
+        // 勇士状态更新函数（保持不变）
+        function updateWarriorState(state, msg) {
+            warriorImage.style.backgroundImage = `url('${warriorStates[state]}')`;
+            warriorMessage.textContent = msg;
+            
+            warriorImage.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                warriorImage.style.transform = 'scale(1)';
+            }, 500);
+        }
+
+        // 零件名称转换函数（保持不变）
+        function getPartName(partId) {
+            const partMap = {
+                "cornea": "角膜", "sclera": "巩膜", "iris": "虹膜", "pupil": "瞳孔", "lens": "晶状体",
+                "ciliary-body": "睫状体", "choroid": "脉络膜", "retina": "视网膜", "optic-nerve": "视神经",
+                "aqueous-humor": "房水", "vitreous-humor": "玻璃体"
+            };
+            return partMap[partId] || partId;
+        }
+
+        // 重新开始按钮事件（保持不变）
+        restartBtn.addEventListener('click', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>
